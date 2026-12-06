@@ -5,63 +5,67 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ransomware containment</title>
 <style>
-:root{--paper:#f7ede4;--panel:#fef9f5;--ink:#5f363e;--soft:#81595a;--line:#e6d3c6;--brand:#5f363e;--accent:#a8403a;--red:#b83a32;--blue:#2f6f8f;color-scheme:light;
+:root{--paper:#f7ede4;--panel:#fef9f5;--ink:#5f363e;--soft:#81595a;--line:#e6d3c6;--brand:#5f363e;--accent:#a8403a;--red:#b83a32;--blue:#2f6f8f;--orange:#d9822b;color-scheme:light;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 Calibri,Carlito,"Segoe UI",Arial,sans-serif}
-header{padding:22px 18px 16px;background:var(--panel);color:var(--ink);border-bottom:1px solid var(--line)}
-h1{margin:0;font:700 38px/1.05 Calibri,Carlito,"Segoe UI",Arial,sans-serif;letter-spacing:-.01em}
-header p{margin:6px 0 0;color:var(--soft)}
-.cols{display:grid;grid-template-columns:minmax(290px,370px) minmax(0,1fr)}
-.pane{padding:16px 18px}
-.left{background:var(--panel);border-right:1px solid var(--line)}
-@media (max-width:820px){.cols{grid-template-columns:1fr}.left{border-right:0;border-bottom:1px solid var(--line)}}
-.tag{font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--brand);margin:0 0 8px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Calibri,Carlito,"Segoe UI",Arial,sans-serif}
+header{padding:10px 22px 8px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{margin:0;font:700 30px/1.05 Calibri,Carlito,"Segoe UI",Arial,sans-serif;letter-spacing:-.01em}
+header p{margin:4px 0 0;color:var(--soft)}
+main{max-width:1500px;margin:0 auto;padding:6px 22px 30px}
+#err:empty{min-height:0;margin:0}
+.tag{font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--brand);margin:14px 0 6px}
 input,textarea,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:4px 8px;min-width:0;width:100%}
 textarea{display:block;resize:vertical}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
 option{background:var(--paper);color:var(--ink)}
 button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--brand);border-radius:4px;padding:4px 12px;cursor:pointer;transition:background .15s,color .15s}
 button:hover{background:var(--brand);color:#fff}
-.bar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.help{color:var(--soft);white-space:pre;overflow-x:auto;margin:6px 0 0;font:12.5px Consolas,"Cascadia Mono",Menlo,monospace}
-#err{color:var(--red);min-height:1.6em;margin:4px 0 0}
-.key{margin:0 0 8px;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 16px}
-.key i{display:inline-block;width:10px;height:10px;border:1.5px solid var(--ink);margin-right:5px;vertical-align:-1px}
+button[aria-pressed=true]{background:var(--brand);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.bar select{width:auto}
+.sep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}
+.chk{display:inline-flex;gap:6px;align-items:center;color:var(--soft)}
+.chk input{width:auto}
+details.edit{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 12px;margin:4px 0}
+details.edit summary{cursor:pointer;font-weight:700;color:var(--brand)}
+.f{display:grid;grid-template-columns:90px 1fr;gap:6px 10px;align-items:start;margin:8px 0}
+.f label{color:var(--soft);font-size:13px;padding-top:4px}
+#err{color:var(--red);min-height:1.4em;margin:2px 0}
+.note{color:var(--soft);margin:6px 0 0;font-size:14px}
+.key{margin:0 0 6px;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px}
+.key i{display:inline-block;width:12px;height:12px;border:1.5px solid var(--ink);border-radius:50%;margin-right:6px;vertical-align:-1px}
 .k-inf{background:var(--red);border-color:var(--red)!important}
+.k-sus{background:color-mix(in srgb,var(--orange) 30%,var(--panel));border-color:var(--orange)!important;border-style:dashed!important;border-width:2px!important}
 .k-crit{border-color:var(--blue)!important;border-width:3px!important}
-.k-q{background:repeating-linear-gradient(45deg,var(--ink) 0 1.5px,transparent 1.5px 4px)}
+.k-q{border-width:3.5px!important;background:linear-gradient(45deg,transparent 42%,var(--ink) 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,var(--ink) 42% 58%,transparent 58%)}
 .k-z{border-color:var(--red)!important;border-style:dashed!important}
-.k-gw{border-radius:0}
-svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.k-gw{border-radius:0!important}
+svg{display:block;width:100%;height:auto;max-height:calc(100vh - 300px);min-height:340px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
 .n{fill:var(--panel);stroke:var(--ink);stroke-width:1.5}
 .inf{fill:var(--red);stroke:var(--red)}
-.crit{stroke:var(--blue);stroke-width:3}
+.sus{fill:color-mix(in srgb,var(--orange) 30%,var(--panel));stroke:var(--orange);stroke-width:2.5;stroke-dasharray:3 2}
 .zone{stroke:var(--red);stroke-dasharray:3 2}
-.q{fill:url(#hatch)}
-.qo{fill:url(#hatch2);stroke:var(--ink);stroke-width:1.5;pointer-events:none}
-.lbl{font:11px Calibri,Carlito,"Segoe UI",Arial,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3px}
-.wrap{overflow-x:auto;margin-top:14px}
-table{border-collapse:collapse;width:100%;min-width:600px}
+.crit{stroke:var(--blue);stroke-width:3.5}
+.qn{stroke:var(--ink);stroke-width:4;stroke-dasharray:none}
+.qx{stroke:var(--ink);stroke-width:2.6;fill:none;pointer-events:none}
+.qx.w{stroke:#fff}
+.lbl{font:14px Calibri,Carlito,"Segoe UI",Arial,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;pointer-events:none}
+.lbl.ql{font-weight:700;font-size:15px}
+.cap{margin:8px 0 0;min-height:3.4em;padding:8px 12px;border-left:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel));font-size:17px}
+.wrap{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;min-width:760px}
 th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);font-weight:700;text-align:left;border-bottom:2px solid var(--brand);padding:4px 8px}
 td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 tr.sel td:first-child{box-shadow:inset 4px 0 var(--red)}
-td button{border:0;padding:0;text-decoration:underline;text-underline-offset:3px;text-align:left}
+td button{border:0;padding:0;text-decoration:underline;text-underline-offset:3px;text-align:left;background:none}
 td button:hover{background:none;color:var(--red)}
 .yes{font-weight:600}.no{color:var(--red);font-weight:600}
-.note{color:var(--soft);margin:8px 0 0}
-.cap{margin:8px 0 0;min-height:3.2em}
-.f{display:grid;grid-template-columns:78px 1fr;gap:6px 8px;align-items:start}
-.f label{color:var(--soft);font-size:12px;padding-top:4px}
-.bar select{width:auto}
-.tabs{display:flex;flex-wrap:wrap;margin:0 0 8px}
-.tabs button{border-right-width:0}
-.tabs button:last-child{border-right-width:1px}
-.tabs button[aria-pressed=true]{background:var(--brand);color:#fff}
-.log h3{font:700 17px Calibri,Carlito,"Segoe UI",Arial,sans-serif;color:var(--brand);margin:16px 0 4px;border-bottom:1px solid var(--line);padding-bottom:2px}
+.log h3{font:700 18px Calibri,Carlito,"Segoe UI",Arial,sans-serif;color:var(--brand);margin:16px 0 4px;border-bottom:1px solid var(--line);padding-bottom:2px}
 .log p{margin:4px 0;padding-left:12px;border-left:2px solid var(--line)}
-.sim{margin:8px 0 10px;min-height:3.4em;padding:6px 10px;border-left:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
+.log details{margin:4px 0;padding-left:12px;border-left:2px solid var(--line)}
+.log summary{cursor:pointer}
+.log details p{border-left:0;padding-left:16px}
 .hit{fill:transparent;cursor:pointer}
 .hit:hover{stroke:var(--red);stroke-width:2}
 .hit:focus-visible{outline:2px solid var(--red);outline-offset:2px}
@@ -74,7 +78,6 @@ td button:hover{background:none;color:var(--red)}
 .ring{fill:none;stroke:var(--red);stroke-width:3;transform-box:fill-box;transform-origin:center;animation:ring .95s ease-out forwards;pointer-events:none}
 .ring.rs{stroke:var(--blue)}
 .ring.try{stroke:var(--ink);stroke-dasharray:3 2}
-.lbl{pointer-events:none}
 @keyframes flow{to{stroke-dashoffset:-30}}
 @keyframes ring{from{transform:scale(1);opacity:1}to{transform:scale(4);opacity:0}}
 @media (prefers-reduced-motion:reduce){.go,.pth{animation:none}.ring{animation:none;opacity:.6;transform:scale(2)}}
@@ -83,67 +86,90 @@ td button:hover{background:none;color:var(--red)}
 <body>
 <header>
 <h1>Ransomware containment</h1>
-<p>Describe a network. Get the cheapest set of hosts to quarantine.</p>
+<p>The cheapest set of hosts to quarantine that stops the ransomware reaching the critical servers and keeps the service running.</p>
 </header>
-<div class="cols">
-<section class="pane left">
-<p class="tag">Input</p>
+<main>
+<div class="bar"><button id="sample">Sample</button><select id="size" aria-label="Random network size"><option value="2">small</option><option value="4">medium</option><option value="8">large</option></select><button id="rand">Random</button><button id="clear">Clear</button></div>
+<details class="edit" id="edit"><summary>Edit network</summary>
 <div class="f">
 <label for="inf">Infected</label><input id="inf" spellcheck="false">
 <label for="crit">Critical</label><input id="crit" spellcheck="false">
 <label for="gw">Gateway</label><input id="gw" spellcheck="false">
 <label for="dem">Min Mbps</label><input id="dem" type="number" min="0">
-<label for="costs">Costs</label><textarea id="costs" rows="3" spellcheck="false" placeholder="Core1=8, Switch1=4  (hosts not listed cost 1)"></textarea>
-<label for="links">Links</label><textarea id="links" rows="9" spellcheck="false" placeholder="A B 1000, B C 500  (host host Mbps)"></textarea>
+<label for="types">Types</label><input id="types" spellcheck="false" placeholder="Core*=core, Switch*=switch, PC*=pc">
+<label for="costs">Costs</label><textarea id="costs" rows="4" spellcheck="false" placeholder="Core1=8, Switch1=4  (hosts not listed cost 1)"></textarea>
+<label for="links">Links</label><textarea id="links" rows="8" spellcheck="false" placeholder="A B 1000, B C 500  (host host Mbps)"></textarea>
 </div>
-<div class="bar"><select id="size" aria-label="Random network size"><option value="2">small</option><option value="4">medium</option><option value="8">large</option></select><button id="rand">Random</button><button id="sample">Sample</button><button id="clear">Clear</button></div>
+<p class="note">Separate entries with commas or new lines. A link without a capacity gets 100 Mbps. Types: a trailing * matches any ending. Known types: firewall, core, server, appserver, switch, pc (they set the layout and the suspected rule: every PC on a switch shared with an infected host is suspected).</p>
+</details>
 <p id="err" role="alert"></p>
-<p class="note">Separate entries with commas or new lines. A link without a capacity gets 100 Mbps. Click a PC in the graph to mark it infected or clean.</p>
-<p class="tag" style="margin-top:20px">What is happening</p>
-<p id="sim" class="sim" role="status" aria-live="polite"></p>
-</section>
-<section class="pane">
-<p class="tag">Graph</p>
+<div class="bar"><span id="tabs" class="bar" style="margin:0" role="group" aria-label="Show the result of"></span><span class="sep"></span><button id="play">&#9654; Play</button><button id="playall">&#9654; Play all</button><button id="skip">Skip &#9656;&#9656;</button><select id="speed" aria-label="Simulation speed"><option value="1.5">slow</option><option value="0.8" selected>normal</option><option value="0.4">fast</option></select><span class="sep"></span><label class="chk"><input type="checkbox" id="caps"> Show capacities</label></div>
 <div class="key">
-<span><i class="k-inf"></i>infected</span><span><i class="k-crit"></i>critical</span>
-<span><i class="k-q"></i>quarantined</span><span><i class="k-z"></i>infected zone</span><span><i class="k-gw"></i>gateway (square)</span><span>number above a link = capacity (Mbps)</span>
+<span><i class="k-inf"></i>infected</span><span><i class="k-sus"></i>suspected</span><span><i class="k-crit"></i>critical</span>
+<span><i class="k-q"></i>quarantined</span><span><i class="k-z"></i>infected zone</span><span><i class="k-gw"></i>gateway</span>
 </div>
-<div id="tabs" class="tabs" role="group" aria-label="Show the result of"></div>
-<div class="bar"><button data-play="0">&#9654; Greedy (BFS)</button><button data-play="1">&#9654; Local search</button><button data-play="2">&#9654; Ford-Fulkerson</button><button data-play="all">&#9654; All three</button><button id="skip">Skip &#9656;&#9656;</button><select id="speed" aria-label="Simulation speed"><option value="1.5">slow</option><option value="0.8" selected>normal</option><option value="0.4">fast</option></select></div>
-<svg id="g" viewBox="0 0 860 520" role="group" aria-label="Network graph for the selected solution. Select a PC to mark it infected or clean.">
-<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--panel)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--ink);stroke-width:2"/></pattern><pattern id="hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--ink);stroke-width:1.4"/></pattern></defs>
-<g id="gg"></g>
-</svg>
-<p id="cap" class="cap"></p>
+<svg id="g" viewBox="0 0 1200 700" role="group" aria-label="Network graph for the selected method. Select a PC to mark it infected or clean."><g id="gg"></g></svg>
+<p id="cap" class="cap" role="status" aria-live="polite"></p>
 <div class="wrap"><table id="res"></table></div>
-<p class="note">Exact cut looks at containment only, so it is a lower bound and may not meet the demand.</p>
-<p class="tag" style="margin-top:24px">What happened</p>
+<p class="note">Score = isolation cost + 1 per Mbps of missing service. Zone = hosts the infection can still reach. Operational = hosts still reachable from the gateway. The lower bound is the exact min cut for containment only: no feasible answer is cheaper, but the cut itself may break the service demand. Click a PC in the graph to mark it infected or clean.</p>
+<p class="tag" style="margin-top:22px">What happened</p>
 <div id="log" class="log"></div>
-</section>
-</div>
+</main>
 <script>
-const SAMPLE = `# hosts: name cost
+const SAMPLE = `# Same network as network.json
+# hosts: name cost  (listed in id order)
 host Gateway 10
 host Firewall 9
-host Core1 8
-host Core2 8
-host Core3 8
-host Server1 6
-host Server2 6
-host Server3 8
+host Core1 10
+host Core2 9
+host Core3 10
+host Server1 8
+host Server2 4
+host Server3 7
 host Server4 5
-host AppServer1 8
-host AppServer2 7
+host AppServer1 5
+host AppServer2 6
 host Database 0
 host PaymentServer 0
-host Switch1 6
+host Switch1 4
 host PC1.1 3
-host PC1.2 1
-host PC1.3 9
-host Switch2 4
-host PC2.1 8
-host PC2.2 3
-host PC2.3 8
+host PC1.2 3
+host PC1.3 2
+host PC1.4 1
+host PC1.5 1
+host Switch2 3
+host PC2.1 1
+host PC2.2 1
+host PC2.3 2
+host PC2.4 1
+host PC2.5 3
+host Switch3 12
+host PC3.1 4
+host Infected-PC3.2 4
+host PC3.3 4
+host PC3.4 4
+host Infected-PC3.5 4
+host Switch4 12
+host PC4.1 4
+host Infected-PC4.2 4
+host PC4.3 4
+host PC4.4 4
+host PC4.5 4
+host Switch5 5
+host PC5.1 3
+host PC5.2 2
+host PC5.3 1
+host PC5.4 3
+host PC5.5 1
+
+# host types: a trailing * matches any ending (used for the suspected rule and the layout)
+type Firewall firewall
+type Core* core
+type Server* server
+type AppServer* appserver
+type Switch* switch
+type PC* pc
+type Infected-PC* pc
 
 # links: a b capacity(Mbps)
 link Gateway Firewall 1000
@@ -154,11 +180,11 @@ link Core1 Core2 1000
 link Core1 Core3 1000
 link Server1 Core3 500
 link Server1 Core1 500
-link Server2 Core3 500
 link Server2 Core1 500
+link Server2 Core3 500
 link Server3 Core2 500
 link Server3 Core3 500
-link Server4 Core3 500
+link Server4 Core1 500
 link Server4 Core2 500
 link AppServer1 Core1 1000
 link AppServer1 Core3 1000
@@ -168,37 +194,76 @@ link AppServer1 Database 1000
 link AppServer1 PaymentServer 1000
 link AppServer2 Database 1000
 link AppServer2 PaymentServer 1000
-link Server3 Database 300
 link Server2 Database 300
-link Switch1 Core3 1000
+link Server4 Database 300
 link Switch1 Core1 1000
+link Switch1 Core3 1000
 link PC1.1 Switch1 100
 link PC1.2 Switch1 100
 link PC1.3 Switch1 100
+link PC1.4 Switch1 100
+link PC1.5 Switch1 100
 link Switch2 Core1 1000
 link Switch2 Core3 1000
 link PC2.1 Switch2 100
-link PC2.1 Switch1 100
 link PC2.2 Switch2 100
 link PC2.3 Switch2 100
+link PC2.4 Switch2 100
+link PC2.5 Switch2 100
+link Switch3 Core3 1000
+link Switch3 Core1 1000
+link PC3.1 Switch3 100
+link Infected-PC3.2 Switch3 100
+link PC3.3 Switch3 100
+link PC3.4 Switch3 100
+link Infected-PC3.5 Switch3 100
+link Switch4 Core1 1000
+link Switch4 Core2 1000
+link PC4.1 Switch4 100
+link Infected-PC4.2 Switch4 100
+link PC4.3 Switch4 100
+link PC4.4 Switch4 100
+link PC4.4 Switch2 100
+link PC4.5 Switch4 100
+link Switch5 Core2 1000
+link Switch5 Core1 1000
+link PC5.1 Switch5 100
+link PC5.2 Switch5 100
+link PC5.3 Switch5 100
+link PC5.4 Switch5 100
+link PC5.4 Switch2 100
+link PC5.5 Switch5 100
 
-infected PC2.1 PC2.3 PC1.3
+infected Infected-PC3.2 Infected-PC3.5 Infected-PC4.2
 critical Database PaymentServer
 gateway Gateway
 demand 600`;
+
+// simulated annealing parameters (same as the Python program)
+const SA = { T0: 50, COOLING: 0.995, ITERATIONS: 4000, SEEDS: [1, 2, 3, 4, 5] };
 
 // ---------- explanation log: every step is written down for the reader ----------
 let LOG = [];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const head = t => LOG.push(`<h3>${t}</h3>`);
 const say = t => LOG.push(`<p>${t}</p>`);
+const fold = (summary, lines) => LOG.push(`<details><summary>${summary}</summary>${lines.map(l => `<p>${l}</p>`).join('')}</details>`);
+const list = hs => { const a = [...hs]; return a.length ? a.sort(byIdx(G)).map(esc).join(', ') : 'none'; };   // host names in input order
+
+// Park-Miller "minimal standard" generator, identical to MinStd in the Python program,
+// so a fixed seed gives the same random moves (and the same result) in both
+function minstd(seed) {
+  let x = seed % 2147483647 || 1;
+  return () => (x = x * 48271 % 2147483647) / 2147483647;
+}
 
 // ---------- 1. read the input text into a graph ----------
 function parse(text) {
-  const g = { cost: new Map(), adj: new Map(), infected: [], critical: [], gateway: null, demand: 0 };
-  const host = (n, c) => {
+  const g = { cost: new Map(), adj: new Map(), given: new Map(), rules: [], infected: [], critical: [], gateway: null, demand: 0 };
+  const host = (n, c, t) => {
     if (!g.adj.has(n)) { g.adj.set(n, new Map()); g.cost.set(n, 1); }
     if (c !== undefined) g.cost.set(n, c);
+    if (t) g.given.set(n, t.toLowerCase());
   };
   const num = (s, fallback, ln) => {
     if (s === undefined) return fallback;
@@ -210,13 +275,16 @@ function parse(text) {
     if (!line) return;
     const [cmd, ...a] = line.split(/\s+/);
     switch (cmd.toLowerCase()) {
-      case 'host': host(a[0], num(a[1], 1, ln)); break;
+      case 'host': host(a[0], num(a[1], 1, ln), a[2]); break;
+      case 'type':
+        if (a.length < 2) throw new Error(`line ${ln}: a type needs a host (or Prefix*) and a type`);
+        g.rules.push([a[0], a[1].toLowerCase()]); break;
       case 'link':
         if (a.length < 2 || a[0] === a[1]) throw new Error(`line ${ln}: a link needs two different hosts`);
         host(a[0]); host(a[1]);
         { const c = num(a[2], 100, ln); g.adj.get(a[0]).set(a[1], c); g.adj.get(a[1]).set(a[0], c); }
         break;
-      case 'infected': a.forEach(h => { host(h); g.infected.push(h); }); break;
+      case 'infected': a.forEach(h => { host(h); if (!g.infected.includes(h)) g.infected.push(h); }); break;
       case 'critical': a.forEach(h => { host(h); g.critical.push(h); }); break;
       case 'gateway': host(a[0]); g.gateway = a[0]; break;
       case 'demand': g.demand = num(a[0], 0, ln); break;
@@ -227,28 +295,57 @@ function parse(text) {
   if (!g.critical.length) throw new Error('mark at least one critical host');
   if (!g.gateway) throw new Error('set a gateway');
   if (g.infected.some(h => g.critical.includes(h))) throw new Error('a host cannot be both infected and critical');
+  // hosts keep the order in which they first appear; this order breaks ties, like the ids in Python
+  g.nodes = [...g.adj.keys()];
+  g.idx = new Map(g.nodes.map((h, i) => [h, i]));
+  g.nbrs = new Map(g.nodes.map(h => [h, [...g.adj.get(h).keys()].sort(byIdx(g))]));
+  // a host's type: given on its host line, else the first matching type rule
+  const match = (pat, h) => pat.endsWith('*') ? h.startsWith(pat.slice(0, -1)) : pat === h;
+  g.type = new Map(g.nodes.map(h => [h, g.given.get(h) || (g.rules.find(([p]) => match(p, h)) || [, 'other'])[1]]));
+  g.suspected = findSuspected(g);
+  g.sources = g.nodes.filter(h => g.infected.includes(h) || g.suspected.includes(h));
+  if (g.sources.some(h => g.critical.includes(h))) throw new Error('a critical host is suspected (it is typed as a pc on an infected switch)');
   return g;
+}
+const byIdx = g => (a, b) => g.idx.get(a) - g.idx.get(b);
+
+// suspected = a pc linked to a switch that is also linked to a confirmed infected host
+function findSuspected(g) {
+  const out = new Set();
+  for (const sw of g.nodes)
+    if (g.type.get(sw) === 'switch' && g.nbrs.get(sw).some(v => g.infected.includes(v)))
+      for (const v of g.nbrs.get(sw)) if (g.type.get(v) === 'pc' && !g.infected.includes(v)) out.add(v);
+  return g.nodes.filter(h => out.has(h));
 }
 
 // ---------- 2. BFS: what can the infection reach? ----------
-function reach(g, Q) {
-  const queue = g.infected.filter(h => !Q.has(h)), seen = new Set(queue);
+function reach(g, Q) {                     // infected zone: everything reachable from a live source
+  const queue = g.sources.filter(h => !Q.has(h)), seen = new Set(queue);
   for (const u of queue)
-    for (const v of g.adj.get(u).keys())
+    for (const v of g.nbrs.get(u))
       if (!Q.has(v) && !seen.has(v)) { seen.add(v); queue.push(v); }
   return seen;
 }
 const contained = (g, Q) => { const z = reach(g, Q); return !g.critical.some(c => z.has(c)); };
 
-function infectionPath(g, Q) {
+function infectionPath(g, Q) {             // shortest path source -> critical host, or null
   const parent = new Map(), queue = [];
-  for (const s of g.infected) if (!Q.has(s)) { parent.set(s, null); queue.push(s); }
+  for (const s of g.sources) if (!Q.has(s)) { parent.set(s, null); queue.push(s); }
   for (const u of queue) {
-    if (g.critical.includes(u)) { const p = []; for (let x = u; x !== null; x = parent.get(x)) p.push(x); return p; }
-    for (const v of g.adj.get(u).keys())
+    if (g.critical.includes(u)) { const p = []; for (let x = u; x !== null; x = parent.get(x)) p.unshift(x); return p; }
+    for (const v of g.nbrs.get(u))
       if (!Q.has(v) && !parent.has(v)) { parent.set(v, u); queue.push(v); }
   }
   return null;
+}
+
+// operational = still reachable from the gateway through hosts that are neither quarantined nor infected
+function operational(g, Q) {
+  const dead = new Set([...Q, ...reach(g, Q)]);
+  if (dead.has(g.gateway)) return new Set();
+  const seen = new Set([g.gateway]), queue = [g.gateway];
+  for (const u of queue) for (const v of g.nbrs.get(u)) if (!dead.has(v) && !seen.has(v)) { seen.add(v); queue.push(v); }
+  return seen;
 }
 
 // ---------- 3. Ford-Fulkerson (Edmonds-Karp) ----------
@@ -287,142 +384,215 @@ function service(g, Q) {
   return maxFlow(cap, g.gateway, 'SINK');
 }
 
-// exact cheapest containment: split every host into in/out joined by an arc of capacity = its cost
+// LOWER BOUND: exact cheapest containment (no service constraint).
+// Split every host into in/out joined by an arc of capacity = its cost; max flow = min cut.
 function exactCut(g, log) {
   const cap = new Map();
   for (const [h] of g.adj) arc(cap, h + '#in', h + '#out', g.critical.includes(h) ? Infinity : g.cost.get(h));
   for (const [u, nb] of g.adj) for (const v of nb.keys()) arc(cap, u + '#out', v + '#in', Infinity);
-  g.infected.forEach(h => arc(cap, 'SRC', h + '#in', Infinity));
+  g.sources.forEach(h => arc(cap, 'SRC', h + '#in', Infinity));
   g.critical.forEach(h => arc(cap, h + '#out', 'SINK', Infinity));
   maxFlow(cap, 'SRC', 'SINK', log);
   const seen = new Set(['SRC']), queue = ['SRC'];
   for (const u of queue) for (const [v, c] of cap.get(u) || []) if (c > 0 && !seen.has(v)) { seen.add(v); queue.push(v); }
-  const cut = new Set([...g.adj.keys()].filter(h => seen.has(h + '#in') && !seen.has(h + '#out')));
-  say(`Max flow equals min cut. The cheapest set that separates the infection from the critical hosts is <b>${[...cut].map(esc).join(', ') || 'none'}</b> (cost ${totalCost(g, cut)}). It ignores the service demand, so it is only a lower bound.`);
+  const cut = new Set(g.nodes.filter(h => seen.has(h + '#in') && !seen.has(h + '#out')));
+  const svc = service(g, cut);
+  say(`Ford-Fulkerson found ${log.length} augmenting path${log.length === 1 ? '' : 's'}. Max flow equals min cut, so the cheapest set that separates every source from the critical hosts is <b>${list(cut)}</b> (cost ${totalCost(g, cut)}). This is exact only for the relaxed problem without the service constraint. Here it leaves ${svc} Mbps, which ${svc >= g.demand ? 'meets' : '<b class="no">does not meet</b>'} the demand of ${g.demand}.`);
   return cut;
 }
 
-// ---------- 4. initial solution and local search ----------
+// ---------- 4. greedy, local search, simulated annealing ----------
 const totalCost = (g, Q) => [...Q].reduce((s, h) => s + g.cost.get(h), 0);
 const score = (g, Q) => totalCost(g, Q) + Math.max(0, g.demand - service(g, Q));
 
-function greedy(g) {                       // cheapest host on each infection path
-  const Q = new Set();
+function greedy(g, rounds) {               // cheapest host on each infection path
+  const Q = new Set(), lines = [];
   for (let p; (p = infectionPath(g, Q)); ) {
-    const options = p.filter(h => !g.critical.includes(h)).sort((a, b) => g.cost.get(a) - g.cost.get(b));
-    say(`Infection can reach <b>${esc(p[0])}</b> along ${[...p].reverse().map(esc).join(' → ')}. The cheapest host on that path is <b>${esc(options[0])}</b> (cost ${g.cost.get(options[0])}), so it is quarantined.`);
-    Q.add(options[0]);
+    const pick = p.filter(h => !g.critical.includes(h)).sort((a, b) => g.cost.get(a) - g.cost.get(b) || g.idx.get(a) - g.idx.get(b))[0];
+    lines.push(`Round ${rounds.length + 1}: ${p.map(esc).join(' → ')}. Cheapest host on it: <b>${esc(pick)}</b> (cost ${g.cost.get(pick)}).`);
+    rounds.push({ path: p, pick });
+    Q.add(pick);
   }
-  say(`No infection path to a critical host remains. Initial cost: <b>${totalCost(g, Q)}</b>.`);
+  fold(`<b>Greedy: ${rounds.length} round${rounds.length === 1 ? '' : 's'}, cost ${totalCost(g, Q)}</b> (show rounds)`, lines.length ? lines : ['No infection path reaches a critical host.']);
   return Q;
 }
-function localSearch(g, start, trace) {           // drop a host, or swap one host for another
-  let Q = new Set(start), best = score(g, Q), steps = 0;
-  say(`Starting from the initial set. Score = isolation cost plus 1 per Mbps of missing service = <b>${best}</b>.`);
+
+function* neighbours(g, Q) {               // every set one move away, in a fixed order: drop, then swap
+  const inside = [...Q].sort(byIdx(g)), outside = g.nodes.filter(h => !Q.has(h) && !g.critical.includes(h));
+  for (const u of inside) yield [{ kind: 'drop', out: u }, new Set(inside.filter(h => h !== u))];
+  for (const u of inside) for (const v of outside) yield [{ kind: 'swap', out: u, inn: v }, new Set([...inside.filter(h => h !== u), v])];
+}
+function localSearch(g, start, moves) {    // best-improvement local search from the greedy set
+  let Q = new Set(start), best = score(g, Q);
   for (;;) {
-    const options = [];
-    for (const u of Q) {
-      options.push(new Set([...Q].filter(h => h !== u)));
-      for (const v of g.adj.keys())
-        if (!Q.has(v) && !g.critical.includes(v)) options.push(new Set([...Q].filter(h => h !== u).concat(v)));
+    let bm = null;
+    for (const [m, c] of neighbours(g, Q)) {
+      if (totalCost(g, c) >= best - 1e-9) continue;     // score >= cost, so this cannot improve
+      if (!contained(g, c)) continue;
+      const f = score(g, c);
+      if (f < best - 1e-9) { best = f; bm = [m, c]; }
     }
-    const before = best;
-    let move = null;
-    for (const o of options) if (contained(g, o) && score(g, o) < best) { best = score(g, o); move = o; }
-    if (!move) { say(`No drop or swap lowers the score any further, so the search stops at cost <b>${totalCost(g, Q)}</b> after ${steps} improving move${steps === 1 ? '' : 's'}.`); return Q; }
-    const out = [...Q].filter(h => !move.has(h)), inn = [...move].filter(h => !Q.has(h));
-    say(inn.length ? `Swap <b>${esc(out[0])}</b> for <b>${esc(inn[0])}</b>: containment still holds and the score falls ${before} → ${best}.` : `Drop <b>${esc(out[0])}</b>: containment still holds and the score falls ${before} → ${best}.`);
-    if (trace) trace.push({ out, inn, to: move, before, after: best });
-    steps++;
-    Q = move;
+    if (!bm) break;
+    moves.push(Object.assign({ before: score(g, Q), after: best, to: bm[1] }, bm[0]));
+    Q = bm[1];
   }
+  say(`Start from the greedy set (score ${score(g, start)}). ${moves.length ? moves.map(m => `${moveText(m)} (score ${m.before} → ${m.after})`).join('; ') + '.' : 'No drop or swap lowers the score.'} Ends at <b>${list(Q)}</b>, cost ${totalCost(g, Q)}.`);
+  return Q;
+}
+const moveText = m => m.kind === 'drop' ? `Drop <b>${esc(m.out)}</b>` : `Swap <b>${esc(m.out)}</b> for <b>${esc(m.inn)}</b>`;
+
+function simulatedAnnealing(g, Q0, seed, trace) {
+  const rnd = minstd(seed), pick = a => a[Math.floor(rnd() * a.length)], cache = new Map();
+  const sc = S => { const k = [...S].sort(byIdx(g)).join('\n'); if (!cache.has(k)) cache.set(k, score(g, S)); return cache.get(k); };
+  let Q = new Set(Q0), cur = sc(Q), bestQ = new Set(Q), best = cur, T = SA.T0, accepted = 0;
+  for (let it = 1; it <= SA.ITERATIONS; it++) {
+    const inside = [...Q].sort(byIdx(g)), outside = g.nodes.filter(h => !Q.has(h) && !g.critical.includes(h));
+    const r = rnd();
+    let cand;
+    if (!inside.length || r < 1 / 3) cand = new Set([...inside, pick(outside)]);                 // add
+    else if (r < 2 / 3) { const u = pick(inside); cand = new Set(inside.filter(h => h !== u)); } // drop
+    else { const u = pick(inside), v = pick(outside); cand = new Set([...inside.filter(h => h !== u), v]); } // swap
+    if (contained(g, cand)) {                                 // a move that breaks containment is rejected
+      const f = sc(cand), delta = f - cur;
+      if (delta <= 0 || rnd() < Math.exp(-delta / T)) {       // worse moves pass with probability exp(-delta/T)
+        Q = cand; cur = f; accepted++;
+        if (cur < best - 1e-9) { bestQ = new Set(Q); best = cur; trace.push({ it, Q: new Set(Q), score: cur, T, best: true }); }
+      }
+    }
+    if (it % 500 === 0) trace.push({ it, Q: new Set(Q), score: cur, T, best: false });
+    T *= SA.COOLING;                                          // geometric cooling
+  }
+  return { Q: bestQ, score: best, accepted };
+}
+function annealing(g, Q0) {                // one run per seed; keep the best
+  const lines = [];
+  const runs = SA.SEEDS.map(seed => {
+    const trace = [], t = performance.now(), r = simulatedAnnealing(g, Q0, seed, trace);
+    lines.push(`Seed ${seed}: <b>${list(r.Q)}</b>, cost ${totalCost(g, r.Q)}, service ${service(g, r.Q)} Mbps, score ${r.score} (${r.accepted} moves accepted, ${(performance.now() - t).toFixed(0)} ms).`);
+    return Object.assign({ seed, trace }, r);
+  });
+  const win = runs.reduce((a, b) => b.score < a.score ? b : a);
+  fold(`<b>Simulated annealing: best score ${win.score} (seed ${win.seed}); ${runs.filter(r => r.score === win.score).length} of ${runs.length} seeds reach it</b> (show seeds)`, lines);
+  return { runs, win };
 }
 
-// ---------- 5. layout and drawing ----------
+// ---------- 5. layout by role and drawing ----------
+const W = 1200;
 function layout(g) {
-  const layer = new Map([[g.gateway, 0]]), queue = [g.gateway];
-  for (const u of queue) for (const v of g.adj.get(u).keys()) if (!layer.has(v)) { layer.set(v, layer.get(u) + 1); queue.push(v); }
-  const far = Math.max(...layer.values()) + 1;
-  for (const h of g.adj.keys()) if (!layer.has(h)) layer.set(h, far);   // hosts not reachable from the gateway
-  const cols = [];
-  for (const [h, l] of layer) (cols[l] = cols[l] || []).push(h);
-  const pos = new Map(), last = Math.max(cols.length - 1, 1);
-  cols.forEach((col, l) => col.forEach((h, i) => pos.set(h, [70 + l * 640 / last, 20 + (i + 0.5) * 480 / col.length])));
-  return pos;
+  const pos = new Map(), lab = new Map(), role = h => h === g.gateway ? 'gateway' : g.critical.includes(h) ? 'critical' : g.type.get(h);
+  // departments: every switch, with the PCs whose first link goes to it
+  const switches = g.nodes.filter(h => role(h) === 'switch'), home = new Map(switches.map(s => [s, []]));
+  for (const h of g.nodes) if (role(h) === 'pc') {
+    // its own department: the linked switch listed most recently before it (a second link of a dual-homed PC
+    // goes to another department); if none is listed before it, the first linked switch
+    const sws = g.nbrs.get(h).filter(v => role(v) === 'switch'), before = sws.filter(v => g.idx.get(v) < g.idx.get(h));
+    const sw = before.length ? before[before.length - 1] : sws[0];
+    if (sw) home.get(sw).push(h);
+  }
+  // backbone columns, left to right
+  const colX = { gateway: 70, firewall: 220, core: 430, server: 720, appserver: 720, critical: 1010 };
+  const cols = { gateway: [], firewall: [], core: [], server: [], critical: [] };
+  for (const h of g.nodes) { const r = role(h); if (r in colX) cols[r === 'appserver' ? 'server' : r].push(h); }
+  // anything else (unknown type, or a PC with no switch) falls back to its BFS distance from the gateway
+  const placed = new Set([...Object.values(cols).flat(), ...switches, ...[...home.values()].flat()]);
+  const rest = g.nodes.filter(h => !placed.has(h));
+  const dist = new Map([[g.gateway, 0]]), q = [g.gateway];
+  for (const u of q) for (const v of g.nbrs.get(u)) if (!dist.has(v)) { dist.set(v, dist.get(u) + 1); q.push(v); }
+  const far = Math.max(1, ...[...dist.values()]), extra = new Map();
+  for (const h of rest) { const x = Math.round(220 + Math.min(dist.get(h) ?? far, far) / far * 760); (extra.get(x) || extra.set(x, []).get(x)).push(h); }
+  const tall = Math.max(4, ...Object.values(cols).map(c => c.length), ...[...extra.values()].map(c => c.length));
+  const top = 34, Hb = tall * 42;
+  const column = (hs, x, anchor) => hs.forEach((h, i) => { pos.set(h, [x, top + (i + 0.5) * Hb / hs.length]); lab.set(h, anchor); });
+  column(cols.gateway, colX.gateway, 'below');
+  column(cols.firewall, colX.firewall, 'below');
+  column(cols.core, colX.core, 'above');
+  column(cols.server, colX.server, 'above');
+  column(cols.critical, colX.critical, 'right');
+  for (const [x, hs] of extra) column(hs, x + 30, 'above');
+  // department blocks along the bottom: switch at the top-left, its PCs in a column beside it
+  const blockW = 165, perRow = Math.max(1, Math.floor((W - 40) / blockW));
+  const maxPCs = Math.max(1, ...[...home.values()].map(a => a.length)), blockH = 40 + maxPCs * 25;
+  const deptTop = top + Hb + 44;
+  switches.forEach((sw, i) => {
+    const r = Math.floor(i / perRow), c = i % perRow, inRow = Math.min(perRow, switches.length - r * perRow);
+    const x0 = (W - inRow * blockW) / 2 + c * blockW, y0 = deptTop + r * (blockH + 22);
+    pos.set(sw, [x0 + 18, y0]); lab.set(sw, 'above');
+    home.get(sw).forEach((h, k) => { pos.set(h, [x0 + 60, y0 + 32 + k * 25]); lab.set(h, 'right'); });
+  });
+  const rows = Math.ceil(switches.length / perRow);
+  const H = switches.length ? deptTop + rows * (blockH + 22) - 10 : top + Hb + 40;
+  document.getElementById('g').setAttribute('viewBox', `0 0 ${W} ${H}`);
+  return { pos, lab };
 }
-let G, POS, RESULTS = [], PICK = 1, PREV = null;
-const isPC = h => /^(infected[-_ ]?)?pc/i.test(h);
-const canClick = h => isPC(h) || G.infected.includes(h);
+let G, POS, LAB, RESULTS = [], PICK = 2, PREV = null, INFO = {};
+const NAMES = ['Greedy (initial)', 'Local search', 'Simulated annealing', 'Lower bound (exact min cut)'];
+const canClick = h => G.type.get(h) === 'pc' || G.infected.includes(h);
 
-const cross = (x, y) => `<path class="xm" d="M${x - 4} ${y - 4}L${x + 4} ${y + 4}M${x - 4} ${y + 4}L${x + 4} ${y - 4}"/>`;
+const cross = (x, y, r = 4, cls = 'xm') => `<path class="${cls}" d="M${x - r} ${y - r}L${x + r} ${y + r}M${x - r} ${y + r}L${x + r} ${y - r}"/>`;
 function draw(fr) {
   const Q = fr ? fr.Q : RESULTS[PICK].Q, zone = fr ? fr.wave : reach(G, Q);
   const P = h => POS.get(h), pts = (u, v) => `x1="${P(u)[0]}" y1="${P(u)[1]}" x2="${P(v)[0]}" y2="${P(v)[1]}"`;
+  const showCaps = document.getElementById('caps').checked;
   let s = '';
-  for (const [u, nb] of G.adj) for (const [v, c] of nb) if (u < v) {
-    const off = Q.has(u) || Q.has(v);
-    s += `<line ${pts(u, v)} style="stroke:var(--ink);stroke-width:${(0.5 + Math.sqrt(c) / 9).toFixed(1)};opacity:${off ? 0.2 : 0.7}"${off ? ' stroke-dasharray="3 3"' : ''}/>`;
+  for (const [u, nb] of G.adj) for (const [v, c] of nb) if (G.idx.get(u) < G.idx.get(v)) {
+    const off = Q.has(u) || Q.has(v);                       // links to a quarantined host: faded and dashed
+    s += `<line ${pts(u, v)} style="stroke:var(--ink);stroke-width:${(0.5 + Math.sqrt(c) / 9).toFixed(1)};opacity:${off ? 0.18 : 0.6}"${off ? ' stroke-dasharray="4 4"' : ''}/>`;
   }
-  if (fr) {                                   // simulation overlay: spreading, blocked links, cut links
+  if (fr) {                                   // animation overlay: spreading, blocked links, cut links
     if (fr.path) for (let i = 1; i < fr.path.length; i++) if (G.adj.get(fr.path[i - 1]).has(fr.path[i])) s += `<line class="pth" ${pts(fr.path[i - 1], fr.path[i])}/>`;
     for (const [u, v, k] of fr.probe) {
       if (k === 'go') { s += `<line class="go" ${pts(u, v)}/>`; continue; }
       const mx = P(u)[0] + (P(v)[0] - P(u)[0]) * 0.75, my = P(u)[1] + (P(v)[1] - P(u)[1]) * 0.75;
       s += `<line class="blk" x1="${P(u)[0]}" y1="${P(u)[1]}" x2="${mx}" y2="${my}"/>${cross(mx, my)}`;
     }
-    for (const f of fr.flash) if (f.type === 'cut') for (const v of G.adj.get(f.h).keys())
-      s += cross(P(f.h)[0] + (P(v)[0] - P(f.h)[0]) * 0.3, P(f.h)[1] + (P(v)[1] - P(f.h)[1]) * 0.3);
   }
-  for (const [u, nb] of G.adj) for (const [v, c] of nb) if (u < v) {          // link capacity (Mbps), drawn just above its link
+  if (showCaps) for (const [u, nb] of G.adj) for (const [v, c] of nb) if (G.idx.get(u) < G.idx.get(v)) {   // capacity labels (Mbps)
     let k = 0; for (const ch of u + v) k = (k * 31 + ch.charCodeAt(0)) % 97;
-    const t = 0.42 + (k % 5) * 0.04, off = Q.has(u) || Q.has(v);
-    const dx = P(v)[0] - P(u)[0], dy = P(v)[1] - P(u)[1], len = Math.hypot(dx, dy) || 1;
+    const t = 0.42 + (k % 5) * 0.04, dx = P(v)[0] - P(u)[0], dy = P(v)[1] - P(u)[1], len = Math.hypot(dx, dy) || 1;
     let nx = -dy / len, ny = dx / len;
-    if (ny > 0) { nx = -nx; ny = -ny; }                                  // normal that points up
-    if (Math.abs(ny) < 0.2 && nx < 0) { nx = -nx; ny = -ny; }            // near-vertical link: label on its right
-    s += `<text class="ew" style="opacity:${off ? 0.45 : 1}" x="${(P(u)[0] + dx * t + nx * 9).toFixed(1)}" y="${(P(u)[1] + dy * t + ny * 9 + 3).toFixed(1)}">${c}</text>`;
+    if (ny > 0) { nx = -nx; ny = -ny; }
+    s += `<text class="ew" x="${(P(u)[0] + dx * t + nx * 9).toFixed(1)}" y="${(P(u)[1] + dy * t + ny * 9 + 3).toFixed(1)}">${c}</text>`;
   }
-  for (const h of G.adj.keys()) {
-    const [x, y] = P(h);
+  for (const h of G.nodes) {
+    const [x, y] = P(h), bad = G.infected.includes(h), sus = G.suspected.includes(h), crit = G.critical.includes(h), q = Q.has(h);
     let cls = 'n';
-    if (G.infected.includes(h)) cls += ' inf';
+    if (bad) cls += ' inf';
+    else if (sus) cls += ' sus';                                     // suspected: orange dashed outline
     else if (zone.has(h)) cls += fr ? ' zone wave' : ' zone';
-    if (G.critical.includes(h)) cls += ' crit';
-    if (Q.has(h)) cls = G.infected.includes(h) ? 'n inf' : 'n q';   // infected stays red even when quarantined
+    if (crit) cls += ' crit';
+    if (q) cls += ' qn';                                             // quarantined: larger, thick dark ring and an X
+    const r = q ? 12 : crit ? 14 : 9;
     s += h === G.gateway
-      ? `<rect class="${cls}" x="${x - 8}" y="${y - 8}" width="16" height="16"/>`
-      : `<circle class="${cls}" cx="${x}" cy="${y}" r="8"/>`;
-    if (Q.has(h) && G.infected.includes(h)) s += `<circle class="qo" cx="${x}" cy="${y}" r="8"/>`;   // hatch laid over the red fill
-    const ang = [...G.adj.get(h).keys()].map(v => Math.atan2(P(v)[1] - y, P(v)[0] - x));
-    let best = 0, bs = -1;
-    for (const a of [0, Math.PI / 2, -Math.PI / 2, Math.PI / 4, -Math.PI / 4, Math.PI, 3 * Math.PI / 4, -3 * Math.PI / 4]) {
-      const sc = ang.length ? Math.min(...ang.map(t => { const d = Math.abs(a - t) % (2 * Math.PI); return d > Math.PI ? 2 * Math.PI - d : d; })) : 9;
-      if (sc > bs + 1e-9) { bs = sc; best = a; }
-    }
-    const cx = Math.cos(best), cy = Math.sin(best);
-    s += `<text class="lbl" text-anchor="${cx > 0.4 ? 'start' : cx < -0.4 ? 'end' : 'middle'}" x="${x + cx * 14}" y="${y + cy * 14 + (cy > 0.4 ? 8 : cy < -0.4 ? -2 : 3)}">${esc(h)}</text>`;
+      ? `<rect class="${cls}" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}"/>`
+      : `<circle class="${cls}" cx="${x}" cy="${y}" r="${r}"/>`;
+    if (q) s += cross(x, y, 6, bad ? 'qx w' : 'qx');
+    const a = LAB.get(h), d = r + 6;
+    const [lx, ly, anc] = a === 'right' ? [x + d, y + 5, 'start'] : a === 'below' ? [x, y + d + 12, 'middle'] : [x, y - d, 'middle'];
+    s += `<text class="lbl${q ? ' ql' : ''}" text-anchor="${anc}" x="${lx}" y="${ly}">${esc(h)}</text>`;
   }
-  if (fr) for (const f of fr.flash) s += `<circle class="ring ${f.type === 'restore' ? 'rs' : f.type === 'try' ? 'try' : ''}" cx="${P(f.h)[0]}" cy="${P(f.h)[1]}" r="8"/>`;
-  for (const h of G.adj.keys()) {             // invisible, larger click targets on top of everything
+  if (fr) for (const f of fr.flash) s += `<circle class="ring ${f.type === 'restore' ? 'rs' : f.type === 'try' ? 'try' : ''}" cx="${P(f.h)[0]}" cy="${P(f.h)[1]}" r="10"/>`;
+  for (const h of G.nodes) {                  // invisible, larger click targets on top of everything
     if (!canClick(h)) continue;
-    const bad = G.infected.includes(h), crit = G.critical.includes(h);
-    s += `<circle class="hit" data-h="${esc(h)}" cx="${P(h)[0]}" cy="${P(h)[1]}" r="13" tabindex="0" role="button" aria-label="${esc(h)}, ${bad ? 'infected' : 'clean'}. Press to ${crit ? 'see why it cannot be infected' : bad ? 'mark clean' : 'mark infected'}"><title>${esc(h)}: ${crit ? 'critical host (cannot be marked infected)' : bad ? 'infected - click to mark clean' : 'clean - click to mark infected'}</title></circle>`;
+    const bad = G.infected.includes(h), st = bad ? 'infected' : G.suspected.includes(h) ? 'suspected' : 'clean';
+    s += `<circle class="hit" data-h="${esc(h)}" cx="${P(h)[0]}" cy="${P(h)[1]}" r="14" tabindex="0" role="button" aria-label="${esc(h)}, ${st}. Press to ${bad ? 'mark clean' : 'mark infected'}"><title>${esc(h)}: ${st} - click to mark ${bad ? 'clean' : 'infected'}</title></circle>`;
   }
   document.getElementById('gg').innerHTML = s;
-  if (fr) { document.getElementById('cap').innerHTML = ''; return; }
-  const left = [...G.adj.keys()].filter(h => !Q.has(h) && !zone.has(h)).length;
-  const list = zone.size <= 12 ? ` (${[...zone].map(esc).join(', ')})` : '';
-  document.getElementById('cap').innerHTML = `Showing <b>${RESULTS[PICK].name}</b>: ${Q.size ? [...Q].map(esc).join(', ') + ' quarantined' : 'nothing quarantined'}. The infected zone has ${zone.size} host${zone.size === 1 ? '' : 's'}${list}; ${G.critical.some(c => zone.has(c)) ? '<b class="no">a critical host is still exposed</b>' : 'no critical host can be reached'}. ${left} other host${left === 1 ? '' : 's'} stay operational.`;
+  if (!fr) caption();
+}
+function caption() {                        // result caption under the graph (when no animation is playing)
+  const r = RESULTS[PICK], zone = reach(G, r.Q);
+  const exposed = G.critical.some(c => zone.has(c));
+  document.getElementById('cap').innerHTML = `<b>${r.name}</b> quarantines <b>${list(r.Q)}</b>: cost ${r.cost}, service ${r.svc} Mbps (${r.svc >= G.demand ? 'meets' : '<b class="no">does not meet</b>'} the ${G.demand} Mbps demand). ${exposed ? '<b class="no">A critical host is still exposed.</b>' : `The infection is contained in ${zone.size} host${zone.size === 1 ? '' : 's'}.`} ${r.oper} of ${G.nodes.length} hosts stay operational.${PICK === 3 && r.svc < G.demand ? ' The exact cut is cheapest, but it cuts the service: that is why the heuristics are needed.' : ''}`;
 }
 function table() {
-  document.getElementById('tabs').innerHTML = ['Initial · greedy', 'Improved · local search', 'Exact · max-flow cut']
+  document.getElementById('tabs').innerHTML = ['Greedy', 'Local search', 'Simulated annealing', 'Lower bound']
     .map((t, i) => `<button data-i="${i}" aria-pressed="${i === PICK}">${t}</button>`).join('');
   const rows = RESULTS.map((r, i) => `<tr class="${i === PICK ? 'sel' : ''}"><td><button data-i="${i}">${r.name}</button></td>
-    <td>${[...r.Q].map(esc).join(', ') || '–'}</td><td>${r.cost}</td><td>${r.svc}</td>
-    <td class="${r.svc >= G.demand ? 'yes' : 'no'}">${r.svc >= G.demand ? 'met' : 'not met'}</td><td>${r.ms.toFixed(1)} ms</td></tr>`).join('');
+    <td>${list(r.Q)}</td><td>${r.cost}</td><td>${r.svc}</td>
+    <td class="${r.svc >= G.demand ? 'yes' : 'no'}">${r.svc >= G.demand ? 'met' : 'not met'}</td><td>${r.score}</td><td>${r.zone}</td><td>${r.oper}/${G.nodes.length}</td><td>${r.ms.toFixed(1)} ms</td></tr>`).join('');
   document.getElementById('res').innerHTML =
-    `<tr><th>Method</th><th>Quarantine</th><th>Cost</th><th>Service Mbps</th><th>Demand</th><th>Time</th></tr>${rows}`;
-  document.querySelectorAll('#res button, #tabs button').forEach(b => b.onclick = () => { stopSim(); document.getElementById('sim').innerHTML = ''; PICK = +b.dataset.i; table(); draw(); });
+    `<tr><th>Method</th><th>Quarantine</th><th>Cost</th><th>Service Mbps</th><th>Demand</th><th>Score</th><th>Zone</th><th>Operational</th><th>Time</th></tr>${rows}`;
+  document.querySelectorAll('#res button, #tabs button').forEach(b => b.onclick = () => { stopSim(); PICK = +b.dataset.i; table(); draw(); });
 }
 
 // ---------- 6. run everything whenever the input changes ----------
@@ -433,44 +603,38 @@ function run() {
   err.textContent = '';
   const links = [...G.adj.values()].reduce((s, m) => s + m.size, 0) / 2;
   LOG = [];
-  head('Reading your input');
-  say(`<b>${G.adj.size}</b> hosts and <b>${links}</b> links. Infected: ${G.infected.map(esc).join(', ')}. Critical: ${G.critical.map(esc).join(', ')}. Gateway: ${esc(G.gateway)}. Minimum service demand: ${G.demand} Mbps. Quarantining a host removes it and all its links; critical hosts cannot be quarantined.`);
-  const time = f => { const t = performance.now(), Q = f(); return [Q, performance.now() - t]; };
-  head('Step 1 – Initial solution (BFS + greedy)');
-  const [Q1, t1] = time(() => greedy(G));
-  TR = { moves: [], flow: [] };
-  head('Step 2 – Improvement (local search)');
-  const [Q2, t2] = time(() => localSearch(G, Q1, TR.moves));
-  head('Step 3 – Exact cheapest cut (Ford-Fulkerson)');
-  const [Q3, t3] = time(() => exactCut(G, TR.flow));
-  RESULTS = [['Initial (greedy)', Q1, t1], ['Improved (local search)', Q2, t2], ['Exact cut (lower bound)', Q3, t3]]
-    .map(([name, Q, ms]) => ({ name, Q, ms, cost: totalCost(G, Q), svc: service(G, Q) }));
+  head('Reading the network');
+  say(`<b>${G.adj.size}</b> hosts and <b>${links}</b> links. Confirmed infected: ${list(G.infected)}. Suspected (PCs on the same switch as an infected host): ${list(G.suspected)}. So there are <b>${G.sources.length}</b> infection sources. Critical: ${list(G.critical)}. Gateway: ${esc(G.gateway)}. Service demand: ${G.demand} Mbps. Quarantining a host removes it and its links; critical hosts cannot be quarantined.`);
+  const time = f => { const t = performance.now(), out = f(); return [out, performance.now() - t]; };
+  INFO = { rounds: [], moves: [], flow: [] };
+  head('1 – Initial solution: BFS + greedy');
+  const [Q1, t1] = time(() => greedy(G, INFO.rounds));
+  head('2 – Local search (drop or swap one host)');
+  const [Q2, t2] = time(() => localSearch(G, Q1, INFO.moves));
+  head(`3 – Simulated annealing (T0 = ${SA.T0}, cooling ${SA.COOLING}, ${SA.ITERATIONS} iterations, seeds ${SA.SEEDS.join(', ')})`);
+  say('Starts from the local search result. Random add, drop or swap moves; a worse set is accepted with probability exp(−increase / T), so the search can climb out of a local optimum while T is high.');
+  const [sa, t3] = time(() => annealing(G, Q2));
+  INFO.sa = sa;
+  head('4 – Lower bound: exact min cut (Ford-Fulkerson, containment only)');
+  const [Q4, t4] = time(() => exactCut(G, INFO.flow));
+  RESULTS = [[Q1, t1], [Q2, t2], [sa.win.Q, t3], [Q4, t4]]
+    .map(([Q, ms], i) => ({ name: NAMES[i], Q, ms, cost: totalCost(G, Q), svc: service(G, Q), score: score(G, Q), zone: reach(G, Q).size, oper: operational(G, Q).size }));
   head('Result');
-  const [r1, r2, r3] = RESULTS;
-  say(r1.cost ? `Local search lowered the cost from <b>${r1.cost}</b> to <b>${r2.cost}</b> (${(100 * (r1.cost - r2.cost) / r1.cost).toFixed(0)}% less). The exact lower bound is <b>${r3.cost}</b>.` : 'The initial solution already costs nothing, so there was nothing to improve.');
-  say(r2.svc >= G.demand ? `After quarantine the gateway can still push <b>${r2.svc}</b> Mbps to the critical hosts, which meets the demand of ${G.demand}.` : `After quarantine only <b>${r2.svc}</b> Mbps can still reach the critical hosts, below the demand of ${G.demand} (every missing Mbps adds 1 to the score).`);
+  const [g, l, a, b] = RESULTS, pc = (o, n) => o ? (100 * (o - n) / o).toFixed(1) : '0.0';
+  say(`1. Local search improved on greedy: cost ${g.cost} → ${l.cost} (${pc(g.score, l.score)}% lower score).`);
+  say(`2. Simulated annealing improved on local search: cost ${l.cost} → ${a.cost} (${pc(l.score, a.score)}% lower score), service ${a.svc} Mbps.`);
+  say(b.svc >= G.demand ? `3. The lower-bound cut (cost ${b.cost}) also meets the demand, so here it is a feasible optimum.`
+    : `3. The lower-bound cut is cheaper (cost ${b.cost}) but leaves only ${b.svc} of ${G.demand} Mbps. <b>The exact method alone cannot solve the real problem, which is why the heuristics are needed.</b>`);
   if (PREV) {
-    const d = [];
-    if (PREV.h !== G.adj.size) d.push(`hosts ${PREV.h} → ${G.adj.size}`);
-    if (PREV.l !== links) d.push(`links ${PREV.l} → ${links}`);
-    const was = new Set(PREV.inf), now = new Set(G.infected);
-    const newly = G.infected.filter(h => !was.has(h)), cured = PREV.inf.filter(h => !now.has(h));
-    if (newly.length) d.push(`newly infected: ${newly.map(esc).join(', ')}`);
-    if (cured.length) d.push(`marked clean: ${cured.map(esc).join(', ')}`);
-    say(`Since your last edit: ${d.join(', ') || 'same number of hosts and links'}; initial cost ${PREV.c1} → ${r1.cost}, improved cost ${PREV.c2} → ${r2.cost}.`);
+    const was = new Set(PREV.inf), newly = G.infected.filter(h => !was.has(h)), cured = PREV.inf.filter(h => !G.infected.includes(h)), d = [];
+    if (newly.length) d.push(`newly infected: ${list(newly)}`);
+    if (cured.length) d.push(`marked clean: ${list(cured)}`);
+    say(`Since your last edit${d.length ? ' (' + d.join(', ') + ')' : ''}: best heuristic cost ${PREV.c} → ${a.cost}.`);
   }
-  SUM = `Improved cut set: <b>${[...r2.Q].map(esc).join(', ') || 'none'}</b> (cost ${r2.cost}).`;
-  if (PREV) {
-    const add = [...r2.Q].filter(h => !PREV.Q2.has(h)), rem = [...PREV.Q2].filter(h => !r2.Q.has(h));
-    SUM += add.length || rem.length
-      ? ` The cut set changed: ${add.length ? 'now also cutting ' + add.map(esc).join(', ') : ''}${add.length && rem.length ? '; ' : ''}${rem.length ? 'no longer cutting ' + rem.map(esc).join(', ') : ''}.`
-      : ' The cut set did not change.';
-  }
-  PREV = { h: G.adj.size, l: links, c1: r1.cost, c2: r2.cost, Q2: r2.Q, inf: [...G.infected] };
-  POS = layout(G);
+  PREV = { c: a.cost, inf: [...G.infected] };
+  ({ pos: POS, lab: LAB } = layout(G));
   table(); draw();
   document.getElementById('log').innerHTML = LOG.join('');
-  document.getElementById('sim').innerHTML = `${SUM} Press a &#9654; button above to watch an algorithm spread the infection and cut links.`;
 }
 // the form fields are turned into the same text format that parse() reads
 const val = id => document.getElementById(id).value;
@@ -482,52 +646,59 @@ function formText() {
     if (c === undefined) throw new Error(`cost "${t}" should look like Core1=8`);
     lines.push(`host ${h} ${c}`);
   }
+  for (const t of val('types').split(/[\s,;]+/).filter(Boolean)) {
+    const [h, k] = t.split('=');
+    if (k === undefined) throw new Error(`type "${t}" should look like Switch*=switch`);
+    lines.push(`type ${h} ${k}`);
+  }
   for (const l of val('links').split(/[,;\n]+/)) if (l.trim()) lines.push('link ' + l.trim());
   lines.push('infected ' + names(val('inf')), 'critical ' + names(val('crit')), 'gateway ' + names(val('gw')), 'demand ' + (val('dem') || 0));
   return lines.join('\n');
 }
 function fill(g) {                         // put a parsed graph back into the form fields
   const set = (id, v) => { document.getElementById(id).value = v; };
-  set('costs', [...g.cost].filter(([h, c]) => c !== 1 && !g.critical.includes(h)).map(([h, c]) => `${h}=${c}`).join(', '));
+  set('costs', g.nodes.map(h => `${h}=${g.cost.get(h)}`).join(', '));   // every host, in order, so ties break the same way
+  set('types', [...g.given].map(([h, t]) => `${h}=${t}`).concat(g.rules.map(([p, t]) => `${p}=${t}`)).join(', '));
   const L = [];
-  for (const [u, nb] of g.adj) for (const [v, c] of nb) if (u < v) L.push(`${u} ${v} ${c}`);
+  for (const [u, nb] of g.adj) for (const [v, c] of nb) if (g.idx.get(u) < g.idx.get(v)) L.push(`${u} ${v} ${c}`);
   set('links', L.join(', '));
   set('inf', g.infected.join(' ')); set('crit', g.critical.join(' '));
   set('gw', g.gateway); set('dem', g.demand);
 }
-function randomText(depts) {              // a random layered enterprise network
-  const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), cores = ['Core1', 'Core2'], pcs = [];
-  const L = ['host Gateway 10', 'host Firewall 9', 'link Gateway Firewall 1000', 'host Database 0', 'host Payment 0', 'link Core1 Core2 1000'];
+let RAND_SEED = 0;
+function randomText(depts, seed) {        // a random layered enterprise network (seeded, so reproducible)
+  const rnd = minstd(seed * 7919 + 1), r = (a, b) => a + Math.floor(rnd() * (b - a + 1)), cores = ['Core1', 'Core2'], pcs = [];
+  const L = [`# random network, seed ${seed}`, 'host Gateway 10', 'host Firewall 9', 'link Gateway Firewall 1000', 'host Database 0', 'host Payment 0', 'link Core1 Core2 1000',
+    'type Firewall firewall', 'type Core* core', 'type App* appserver', 'type Switch* switch', 'type PC* pc'];
   cores.forEach(c => L.push(`host ${c} ${r(7, 9)}`, `link Firewall ${c} 1000`));
   ['App1', 'App2'].forEach(a => L.push(`host ${a} ${r(5, 7)}`, `link ${a} Core1 1000`, `link ${a} Core2 1000`, `link ${a} Database 1000`, `link ${a} Payment 1000`));
   for (let d = 1; d <= depts; d++) {
     L.push(`host Switch${d} ${r(3, 5)}`, `link Switch${d} ${cores[r(0, 1)]} 1000`);
-    if (Math.random() < 0.5) L.push(`link Switch${d} ${cores[r(0, 1)]} 1000`);
+    if (rnd() < 0.5) L.push(`link Switch${d} ${cores[r(0, 1)]} 1000`);
     for (let i = 1; i <= 3; i++) {
       const pc = `PC${d}.${i}`; pcs.push(pc);
       L.push(`host ${pc} ${r(1, 3)}`, `link ${pc} Switch${d} 100`);
-      if (d > 1 && Math.random() < 0.25) L.push(`link ${pc} Switch${r(1, d - 1)} 100`);
+      if (d > 1 && rnd() < 0.25) L.push(`link ${pc} Switch${r(1, d - 1)} 100`);
     }
   }
-  const bad = [pcs.splice(r(0, pcs.length - 1), 1)[0], pcs.splice(r(0, pcs.length - 1), 1)[0]];
-  bad.forEach(p => L.push(`host ${p} ${r(6, 9)}`));      // infected machines are costly to take offline
+  const bad = [pcs.splice(r(0, pcs.length - 1), 1)[0], pcs.splice(r(0, pcs.length - 1), 1)[0]];   // infected PCs keep their normal cost
   L.push(`infected ${bad.join(' ')}`, 'critical Database Payment', 'gateway Gateway', 'demand 600');
   return L.join('\n');
 }
-// ---------- 7. simulation: each algorithm spreads from the infected hosts and cuts links ----------
-let TR = { moves: [], flow: [] }, SUM = '', SIM = 0, PLAYING = false, ENDPICK = 1;
-const ALGO = ['1 · Greedy (BFS)', '2 · Local search', '3 · Ford-Fulkerson min cut'];
+// ---------- 7. animation: each method spreads from the sources and cuts hosts ----------
+let SIM = 0, PLAYING = false, ENDPICK = 2;
+const ALGO = ['1 · Greedy (BFS)', '2 · Local search', '3 · Simulated annealing', '4 · Lower bound (Ford-Fulkerson)'];
 const B = h => `<b>${esc(h)}</b>`;
 const mk = (algo, Q, o) => Object.assign({ algo, Q: new Set(Q), wave: new Set(), probe: [], path: null, flash: [], ms: 600, text: '' }, o);
 
-function bfsLayers(g, Q, stopAtCritical) {            // BFS from all live infected hosts, ring by ring
+function bfsLayers(g, Q, stopAtCritical) {            // BFS from all live sources, ring by ring
   const parent = new Map();
-  let layer = g.infected.filter((h, i, a) => !Q.has(h) && a.indexOf(h) === i);
+  let layer = g.sources.filter(h => !Q.has(h));
   layer.forEach(h => parent.set(h, null));
   const layers = [layer];
   while (layer.length && !(stopAtCritical && layer.some(h => g.critical.includes(h)))) {
     const next = [];
-    for (const u of layer) for (const v of g.adj.get(u).keys()) if (!Q.has(v) && !parent.has(v)) { parent.set(v, u); next.push(v); }
+    for (const u of layer) for (const v of g.nbrs.get(u)) if (!Q.has(v) && !parent.has(v)) { parent.set(v, u); next.push(v); }
     if (!next.length) break;
     layers.push(next); layer = next;
   }
@@ -536,7 +707,7 @@ function bfsLayers(g, Q, stopAtCritical) {            // BFS from all live infec
 function probes(g, Q, L, parent, i) {                    // links the infection tries this ring; links into quarantined hosts are blocked
   const p = [];
   if (i) L.forEach(h => p.push([parent.get(h), h, 'go']));
-  L.forEach(u => { for (const v of g.adj.get(u).keys()) if (Q.has(v)) p.push([u, v, 'blocked']); });
+  L.forEach(u => { for (const v of g.nbrs.get(u)) if (Q.has(v)) p.push([u, v, 'blocked']); });
   return p;
 }
 function confineFrames(g, Q, algo, label) {              // final check: the infection spreads and stops at the cuts
@@ -545,75 +716,81 @@ function confineFrames(g, Q, algo, label) {              // final check: the inf
     L.forEach(h => wave.add(h));
     const pr = probes(g, Q, L, parent, i);
     F.push(mk(algo, Q, { wave: new Set(wave), probe: pr, ms: 380,
-      text: `Checking ${label}: infection spreads to ring ${i} (${wave.size} host${wave.size === 1 ? '' : 's'} so far)${pr.some(x => x[2] === 'blocked') ? ' and bumps into cut links' : ''}.` }));
+      text: `Checking ${label}: infection spreads to ring ${i} (${wave.size} host${wave.size === 1 ? '' : 's'} so far)${pr.some(x => x[2] === 'blocked') ? ' and bumps into quarantined hosts' : ''}.` }));
   });
-  const bad = g.critical.some(c => wave.has(c));
-  F.push(mk(algo, Q, { wave, ms: 1200, text: bad ? '<b class="no">A critical host is still exposed.</b>' : `Infection stays inside ${wave.size} host${wave.size === 1 ? '' : 's'}; no critical host can be reached.` }));
+  const bad = g.critical.some(c => wave.has(c)), svc = service(g, Q);
+  F.push(mk(algo, Q, { wave, ms: 1400, text: (bad ? '<b class="no">A critical host is still exposed.</b>' : `Infection stays inside ${wave.size} host${wave.size === 1 ? '' : 's'}; no critical host can be reached.`) +
+    ` Service left: ${svc} Mbps (${svc >= g.demand ? 'meets' : '<b class="no">below</b>'} the ${g.demand} Mbps demand).` }));
   return F;
 }
-function traceGreedy(g) {
+function traceGreedy(g, rounds) {
   const A = 0, F = [], Q = new Set();
-  F.push(mk(A, Q, { ms: 1200, text: 'Each round: spread the infection with BFS until it touches a critical host, then cut the cheapest host on that route.' }));
+  F.push(mk(A, Q, { ms: 1200, text: 'Each round: spread the infection from every source with BFS until it touches a critical host, then quarantine the cheapest host on that route.' }));
   for (let round = 1; ; round++) {
     const { layers, parent } = bfsLayers(g, Q, true), wave = new Set();
     layers.forEach((L, i) => {
       L.forEach(h => wave.add(h));
-      F.push(mk(A, Q, { wave: new Set(wave), probe: probes(g, Q, L, parent, i), ms: 420,
+      F.push(mk(A, Q, { wave: new Set(wave), probe: probes(g, Q, L, parent, i), ms: 360,
         text: `Round ${round}: BFS ring ${i}, infection reaches ${L.length} host${L.length === 1 ? '' : 's'} (${wave.size} in total).` }));
     });
-    const hit = layers[layers.length - 1].find(h => g.critical.includes(h));
-    if (!hit) {
+    const R = rounds[round - 1];
+    if (!R) {
       F.push(mk(A, Q, { wave, ms: 1200, text: round === 1 ? 'No infection route reaches a critical host, so nothing needs cutting.' : `Round ${round}: the infection can no longer reach a critical host. Greedy is done (cost ${totalCost(g, Q)}).` }));
       return F;
     }
-    const path = []; for (let x = hit; x !== null; x = parent.get(x)) path.unshift(x);
-    const pick = [...path].reverse().filter(h => !g.critical.includes(h)).sort((a, b) => g.cost.get(a) - g.cost.get(b))[0];
-    F.push(mk(A, Q, { wave, path, ms: 1100, text: `Route to ${B(hit)}: ${path.map(B).join(' → ')}. Cheapest host on it: ${B(pick)} (cost ${g.cost.get(pick)}).` }));
-    Q.add(pick);
-    F.push(mk(A, Q, { wave, path, flash: [{ h: pick, type: 'cut' }], ms: 1100, text: `Cutting ${B(pick)}: all of its links go down.` }));
+    const hit = R.path[R.path.length - 1];
+    F.push(mk(A, Q, { wave, path: R.path, ms: 1000, text: `Round ${round}: route to ${B(hit)}: ${R.path.map(B).join(' → ')}. Cheapest host on it: ${B(R.pick)} (cost ${g.cost.get(R.pick)}).` }));
+    Q.add(R.pick);
+    F.push(mk(A, Q, { wave, path: R.path, flash: [{ h: R.pick, type: 'cut' }], ms: 900, text: `Quarantining ${B(R.pick)}: all of its links go down.` }));
   }
 }
-function traceLocal(g, Q1, moves, Q2) {
-  const A = 1, F = []; let Q = new Set(Q1);
-  F.push(mk(A, Q, { ms: 1200, text: `Start from the greedy cut set (cost ${totalCost(g, Q)}). Try dropping a cut host or swapping it for another; keep a move only if the infection stays contained and the score falls.` }));
+function traceLocal(g, start, moves, end) {
+  const A = 1, F = []; let Q = new Set(start);
+  F.push(mk(A, Q, { ms: 1400, text: `Start from the greedy set (score ${score(g, Q)}). Each move drops one host or swaps it for another, and is kept only if the infection stays contained and the score falls.` }));
   if (!moves.length) F.push(mk(A, Q, { ms: 1100, text: 'No drop or swap lowers the score, so the greedy set is already locally optimal.' }));
   moves.forEach((m, i) => {
-    const o = m.out[0], n = m.inn[0];
-    F.push(mk(A, Q, { flash: [{ h: o, type: 'try' }].concat(n ? [{ h: n, type: 'try' }] : []), ms: 800,
-      text: n ? `Move ${i + 1}: try swapping ${B(o)} for ${B(n)}.` : `Move ${i + 1}: try dropping ${B(o)}.` }));
+    F.push(mk(A, Q, { flash: [m.out, m.inn].filter(Boolean).map(h => ({ h, type: 'try' })), ms: 800, text: `Move ${i + 1}: try to ${m.kind} ${[m.out, m.inn].filter(Boolean).map(B).join(' for ')}.` }));
     Q = m.to;
-    F.push(mk(A, Q, { flash: [{ h: o, type: 'restore' }].concat(n ? [{ h: n, type: 'cut' }] : []), ms: 1000,
-      text: `${n ? `${B(o)} is brought back online and ${B(n)} is cut` : `${B(o)} is brought back online`}. Still contained, score ${m.before} → ${m.after}.` }));
+    F.push(mk(A, Q, { flash: [{ h: m.out, type: 'restore' }].concat(m.inn ? [{ h: m.inn, type: 'cut' }] : []), ms: 1000,
+      text: `${B(m.out)} is brought back online${m.inn ? ` and ${B(m.inn)} is quarantined` : ''}. Still contained, score ${m.before} → ${m.after}.` }));
   });
-  return F.concat(confineFrames(g, Q2, A, 'the improved set'));
+  return F.concat(confineFrames(g, end, A, 'the local search set'));
+}
+function traceSA(g, sa, start) {
+  const A = 2, F = [], w = sa.win;
+  let prev = new Set(start);
+  F.push(mk(A, prev, { ms: 1500, text: `Start from the local search set (score ${score(g, prev)}) at temperature ${SA.T0}. Showing seed ${w.seed}, the best of ${sa.runs.length} runs: every new best set, plus a snapshot every 500 iterations.` }));
+  const tr = w.trace.length > 16 ? w.trace.filter(e => e.best).slice(0, 10).concat(w.trace.filter(e => !e.best)).sort((a, b) => a.it - b.it) : w.trace;
+  for (const e of tr) {
+    const fl = [...e.Q].filter(h => !prev.has(h)).map(h => ({ h, type: 'cut' })).concat([...prev].filter(h => !e.Q.has(h)).map(h => ({ h, type: 'restore' })));
+    F.push(mk(A, e.Q, { flash: fl, ms: e.best ? 1100 : 750,
+      text: `Iteration ${e.it}, T = ${e.T.toFixed(2)}: ${e.best ? `<b>new best</b> set ${list(e.Q)}, score ${e.score}.` : `current set ${list(e.Q)}, score ${e.score}${e.score > w.score ? ' (worse sets are still accepted at this temperature)' : ''}.`}` }));
+    prev = e.Q;
+  }
+  F.push(mk(A, w.Q, { ms: 1300, text: `Per seed: ${sa.runs.map(r => `seed ${r.seed} → score ${r.score}`).join(', ')}. Keeping ${list(w.Q)} (cost ${totalCost(g, w.Q)}).` }));
+  return F.concat(confineFrames(g, w.Q, A, 'the annealing set'));
 }
 function traceExact(g, log, cut) {
-  const A = 2, F = [], none = new Set();
-  F.push(mk(A, none, { ms: 1300, text: 'Every host becomes a pipe whose capacity is its isolation cost. Push flow from the infected hosts towards the critical hosts (Ford-Fulkerson); the pipes that fill up form the cheapest cut.' }));
+  const A = 3, F = [], none = new Set();
+  F.push(mk(A, none, { ms: 1400, text: 'Lower bound. Every host becomes a pipe whose capacity is its isolation cost. Push flow from the infection sources towards the critical hosts (Ford-Fulkerson); the pipes that fill up form the cheapest cut. The service demand is ignored here.' }));
   log.slice(0, 8).forEach((p, i) => {
     const hosts = p.path.filter(n => typeof n === 'string' && n.endsWith('#in')).map(n => n.slice(0, -3));
-    F.push(mk(A, none, { path: hosts, ms: 950, text: `Augmenting path ${i + 1} of ${log.length}: ${hosts.map(B).join(' → ')} carries ${p.b} unit${p.b === 1 ? '' : 's'}.` }));
+    F.push(mk(A, none, { path: hosts, ms: 900, text: `Augmenting path ${i + 1} of ${log.length}: ${hosts.map(B).join(' → ')} carries ${p.b} unit${p.b === 1 ? '' : 's'}.` }));
   });
   if (log.length > 8) F.push(mk(A, none, { ms: 900, text: `${log.length - 8} more augmenting paths follow, until no path is left.` }));
   F.push(mk(A, cut, { flash: [...cut].map(h => ({ h, type: 'cut' })), ms: 1300,
     text: cut.size ? `No path is left. The full pipes are the minimum cut: ${[...cut].map(B).join(', ')} (cost ${totalCost(g, cut)}).` : 'No path is left, so nothing needs cutting.' }));
-  return F.concat(confineFrames(g, cut, A, 'the exact cut'));
+  return F.concat(confineFrames(g, cut, A, 'the lower-bound cut'));
 }
 function stopSim() { SIM++; PLAYING = false; }
-function endSim() {
-  stopSim(); PICK = ENDPICK; table(); draw();
-  const r = RESULTS[PICK];
-  document.getElementById('sim').innerHTML = `<b>Finished.</b> ${r.name} cuts <b>${[...r.Q].map(esc).join(', ') || 'nothing'}</b> (cost ${r.cost}).${PICK === 1 ? ' ' + SUM.replace('Improved cut set: ', 'Compared with before: ').replace(/^.*?\)\.\s*/, '') : ''}`;
-}
-function startSim(which) {
+function endSim() { stopSim(); PICK = ENDPICK; table(); draw(); }
+function startSim(idx) {
   stopSim();
-  const sim = document.getElementById('sim');
-  if (!G.infected.length) { PICK = 1; table(); draw(); sim.textContent = 'No host is infected, so there is nothing to cut. Click a host to infect it.'; return; }
-  const [r1, r2, r3] = RESULTS;
-  const all = [traceGreedy(G), traceLocal(G, r1.Q, TR.moves, r2.Q), traceExact(G, TR.flow, r3.Q)];
-  const idx = which === 'all' || which === undefined ? [0, 1, 2] : [+which];
-  const frames = idx.flatMap(k => all[k]);
-  ENDPICK = idx.length === 3 ? 1 : idx[0];
+  const cap = document.getElementById('cap');
+  if (!G.sources.length) { cap.textContent = 'No host is infected, so there is nothing to cut. Click a PC to infect it.'; return; }
+  const make = [() => traceGreedy(G, INFO.rounds), () => traceLocal(G, RESULTS[0].Q, INFO.moves, RESULTS[1].Q), () => traceSA(G, INFO.sa, RESULTS[1].Q), () => traceExact(G, INFO.flow, RESULTS[3].Q)];
+  const frames = idx.flatMap(k => make[k]());
+  ENDPICK = idx[idx.length - 1];
   const my = ++SIM; PLAYING = true; let i = 0;
   const step = () => {
     if (my !== SIM) return;
@@ -621,16 +798,15 @@ function startSim(which) {
     const f = frames[i++];
     if (PICK !== f.algo) { PICK = f.algo; table(); }
     draw(f);
-    sim.innerHTML = `<b>${ALGO[f.algo]}</b> · step ${i}/${frames.length}: ${f.text}`;
+    cap.innerHTML = `<b>${ALGO[f.algo]}</b> · step ${i}/${frames.length}: ${f.text}`;
     setTimeout(step, f.ms * +document.getElementById('speed').value);
   };
   step();
 }
-// click a host to flip it between infected and clean
+// click a PC to flip it between infected and clean; the suspected set is recomputed by run()
 function toggleHost(h) {
   if (document.getElementById('err').textContent) return;           // input is invalid right now
   if (!canClick(h)) return;                                         // only PCs can be infected
-  if (G.critical.includes(h)) { document.getElementById('sim').textContent = `${h} is a critical host and cannot be infected. Remove it from the Critical field first if you want to infect it.`; return; }
   const set = new Set(G.infected);
   set.has(h) ? set.delete(h) : set.add(h);
   document.getElementById('inf').value = [...set].join(' ');
@@ -639,18 +815,21 @@ function toggleHost(h) {
 const svg = document.getElementById('g');
 svg.addEventListener('click', e => { const t = e.target.closest('[data-h]'); if (t) toggleHost(t.dataset.h); });
 svg.addEventListener('keydown', e => { const t = e.target.closest('[data-h]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleHost(t.dataset.h); } });
-document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => startSim(b.dataset.play));
+document.getElementById('play').onclick = () => startSim([PICK]);
+document.getElementById('playall').onclick = () => startSim([0, 1, 2, 3]);
 document.getElementById('skip').onclick = () => { if (PLAYING) endSim(); };
+document.getElementById('caps').onchange = () => { if (!PLAYING) draw(); };
 
 let timer;
 document.querySelectorAll('.f input, .f textarea').forEach(el => el.oninput = () => { clearTimeout(timer); timer = setTimeout(run, 250); });
-const load = text => { fill(parse(text)); run(); };
+const load = text => { PREV = null; fill(parse(text)); run(); };
 document.getElementById('sample').onclick = () => load(SAMPLE);
-document.getElementById('rand').onclick = () => load(randomText(+val('size')));
+document.getElementById('rand').onclick = () => load(randomText(+val('size'), ++RAND_SEED));
 document.getElementById('clear').onclick = () => {
   stopSim();
   document.querySelectorAll('.f input, .f textarea').forEach(el => { el.value = ''; });
-  document.getElementById('err').textContent = 'fill in the fields, or load a sample or random network';
+  document.getElementById('edit').open = true;
+  document.getElementById('err').textContent = 'fill in the fields under "Edit network", or load the sample or a random network';
 };
 load(SAMPLE);
 </script>
